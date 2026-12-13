@@ -1,0 +1,5 @@
+// CutOpti Débits — version téléphone. Réseau d'abord, cache en secours (hors connexion), comme la version ordinateur.
+const C = 'cutopti-mobile-v1', F = ['./', 'index.html', 'manifest.json', 'm.css', 'm.js', '../js/engine.js', '../js/csv.js', '../assets/icons/icon-180.png', '../assets/icons/icon-192.png', '../assets/icons/icon-512.png'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(F.map(u => new Request(u, { cache: 'reload' }))))); self.skipWaiting(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('cutopti-mobile') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => { if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return; e.respondWith(fetch(e.request, { cache: 'no-store' }).then(r => { const c = r.clone(); caches.open(C).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request))); });
